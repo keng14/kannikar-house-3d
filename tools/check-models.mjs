@@ -6,7 +6,7 @@ import { CONCRETE, MODELS, NIGHT_LAMPS, PLANS, REBAR_FILE, SECTIONS, crosses } f
 import { ROOF_MATERIAL, roofUV } from '../src/roofTiles.js';
 import { cutPlane } from '../src/sectionCut.js';
 import { line, sum, toCsv } from '../src/boqMath.js';
-import { BUILD_STEPS, frameAt, stepAt } from '../src/construction.js';
+import { BUILD_STEPS, frameAt, stepAt, sweepOf } from '../src/construction.js';
 import { DAY, clock, sunAt } from '../src/lighting.js';
 
 function gltf(file) {
@@ -45,6 +45,7 @@ assert.deepEqual(frameAt(0), {});
 assert.deepEqual(frameAt(1.25), { s_piles: 1, r_footings: 0.5 }); // bars first
 assert.deepEqual(frameAt(1.75), { s_piles: 1, r_footings: 1, s_footings: 0.5 }); // then concrete
 assert.deepEqual(Object.keys(frameAt(BUILD_STEPS.length)).sort(), MODELS.house.layers.map((l) => l.id).sort());
+assert.deepEqual(['s_piles', 'r_slabs1', 's_columns1'].map(sweepOf), ['down', 'x', 'up']);
 assert.equal(stepAt(0), 0);
 assert.equal(stepAt(2), 1);
 assert.equal(stepAt(BUILD_STEPS.length), BUILD_STEPS.length - 1);
