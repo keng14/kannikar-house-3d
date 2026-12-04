@@ -7,7 +7,7 @@ import { ROOF_MATERIAL, applyRoofTiles } from './roofTiles.js';
 import { CAR_ICON, buildBay, buildCar } from './car.js';
 import { createSectionCut } from './sectionCut.js';
 import { apply, getLang, setLang, tr } from './i18n.js';
-import { BUILD_STEPS, frameAt, stepAt } from './construction.js';
+import { BUILD_STEPS, frameAt, stepAt, sweepOf } from './construction.js';
 import { DAY, clock, sunAt } from './lighting.js';
 import { buildApron } from './scenery.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -545,7 +545,7 @@ const STEP_SECONDS = 1.8;
 renderer.localClippingEnabled = true;
 
 // show the bottom `share` of a layer, on temporary copies of its materials so the real ones stay untouched
-function reveal(layer, share) {
+function reveal(layer, share, how = 'up') {
   const parts = [];
   layer.traverse((o) => { if (o.isMesh && !o.userData.isHelper) parts.push(o); });
   if (share >= 1) {
@@ -558,9 +558,11 @@ function reveal(layer, share) {
     return;
   }
   layer.userData.box ??= new THREE.Box3().setFromObject(layer);
-  layer.userData.plane ??= new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
   const { min, max } = layer.userData.box;
-  layer.userData.plane.constant = min.y + (max.y - min.y) * share;
+  const plane = layer.userData.plane ??= new THREE.Plane();
+  if (how === 'down') plane.set(new THREE.Vector3(0, 1, 0), -(max.y - (max.y - min.y) * share)); // keeps what is above the cut: grows downward
+  else if (how === 'x') plane.set(new THREE.Vector3(-1, 0, 0), min.x + (max.x - min.x) * share); // laid from left to right
+  else plane.set(new THREE.Vector3(0, -1, 0), min.y + (max.y - min.y) * share);
   for (const mesh of parts) {
     if (mesh.userData.whole) continue;
     mesh.userData.whole = mesh.material;
@@ -577,7 +579,7 @@ function drawBuild() {
   const shown = frameAt(state.build.t);
   for (const [id, object] of Object.entries(meshes)) {
     object.visible = id in shown;
-    reveal(object, shown[id] ?? 1);
+    reveal(object, shown[id] ?? 1, sweepOf(id));
   }
   apron.visible = car.visible = bay.visible = shown.house_site === 1;
   dims.visible = false;

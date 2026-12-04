@@ -35,3 +35,6 @@ export function frameAt(t) {
 }
 
 export const stepAt = (t) => Math.min(BUILD_STEPS.length - 1, Math.max(0, Math.ceil(t) - 1));
+
+/** How a layer is revealed: piles are driven down from the footings, horizontal members are laid along x, the rest rise from the bottom. */
+export const sweepOf = (id) => (id === 's_piles' ? 'down' : /^[sr]_(beams|slabs)\d$|^s_purlins$/.test(id) ? 'x' : 'up');
