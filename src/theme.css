@@ -1,0 +1,31 @@
+/* theme tokens shared by the viewer and the BOQ page: clean white and dark */
+:root {
+  color-scheme: light;
+  --stage: linear-gradient(180deg, #a9cdec 0%, #dcecf6 42%, #eef3f0 62%, #dbe5df 100%); /* sky to haze */
+  --accent: #c2410c; /* safety orange for the one main action */
+  --on-accent: #ffffff;
+  --surface: rgb(255 255 255 / 0.86);
+  --solid: #ffffff;
+  --muted: #eef3f4;
+  --text: #10252b;
+  --text-2: #475a61;
+  --border: #d3dfe2;
+  --primary: #0f766e;
+  --on-primary: #ffffff;
+  --shadow: 0 8px 30px rgb(16 37 43 / 0.14);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --stage: linear-gradient(180deg, #050b16 0%, #14253a 48%, #1d2b33 66%, #0b1217 100%);
+  --accent: #fb923c;
+  --on-accent: #1f0d02;
+  --surface: rgb(19 29 35 / 0.84);
+  --solid: #131d23;
+  --muted: #1f2d35;
+  --text: #e8f1f2;
+  --text-2: #a9bcc2;
+  --border: #2f424b;
+  --primary: #2dd4bf;
+  --on-primary: #042f2e;
+  --shadow: 0 8px 30px rgb(0 0 0 / 0.45);
+}
