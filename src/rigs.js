@@ -19,18 +19,19 @@ export function buildRigs() {
     scene.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     p = Object.fromEntries(NAMES.map((name) => [name, scene.getObjectByName(name)]));
     p.piler.position.set(10, 0, -4);
-    p.crane.position.set(-4, 0, -4);
-    p.excavator.position.set(4, 0, -13);
+    p.crane.position.set(-3, 0, -4);
+    p.crane.scale.setScalar(0.7); // full size would tower over the house
+    p.excavator.position.set(4, 0, -14);
     p.excavator.rotation.y = -Math.PI / 2; // faces the footings
-    p.loader.position.set(-3, 0, -12);
-    p.dumper.position.set(13, 0, -11);
+    p.loader.position.set(-7, 0, -12);
+    p.dumper.position.set(13, 0, -13);
     p.mixer.position.set(14.5, 0, -3); // rear chute reaches towards the house
     group.add(p.piler, p.crane, p.excavator, p.loader, p.dumper, p.mixer);
     group.update(lastT); // a paused animation would otherwise show every machine
   }, undefined, console.error);
 
   // Machines work in the steps they belong to: piling t 0-1, ground work 1-3.5, concrete pours in the second half of steps 2-8,
-  // the loader hauls t 3-8, the crane lifts t 1-10. Everything leaves when the house is finished.
+  // the loader hauls t 3.5-8, the crane lifts t 1-10. Everything leaves when the house is finished.
   group.update = (t) => {
     lastT = t;
     if (!p) return;
@@ -38,7 +39,7 @@ export function buildRigs() {
     p.piler.visible = t > 0 && t < 1;
     p.crane.visible = t >= 1 && t < 10;
     p.excavator.visible = p.dumper.visible = t >= 1 && t < 3.5;
-    p.loader.visible = t >= 3 && t < 8;
+    p.loader.visible = t >= 3.5 && t < 8; // arrives as the excavator leaves
     p.mixer.visible = pour;
 
     p.piler.position.z = -8.5 + 8 * Math.min(1, t); // shortcut: crawls along the rows, not stopping at each pile
@@ -52,9 +53,9 @@ export function buildRigs() {
     p.ex_boom.rotation.z = 0.15 * Math.sin(t * 10);
     p.ex_arm.rotation.z = 0.3 * Math.sin(t * 10 + 1);
     p.ex_bucket.rotation.z = 0.4 * Math.sin(t * 10 + 2);
-    p.dumper.position.z = -11 + 2.5 * Math.sin(t * 1.5);
+    p.dumper.position.z = -13 + 2 * Math.sin(t * 1.5);
     p.dump_bed.rotation.z = 0.7 * Math.max(0, Math.sin(t * 3));
-    p.loader.position.x = 2 + 4 * Math.sin(t * 0.8);
+    p.loader.position.x = -7 + 1.5 * Math.sin(t * 0.8); // each machine keeps to its own lane so none cross
     p.ld_arm.rotation.z = 0.3 * Math.sin(t * 4);
     p.ld_bucket.rotation.z = 0.5 * Math.sin(t * 4 + 1);
     p.drum.rotation.y = t * 40; // the drum keeps turning
