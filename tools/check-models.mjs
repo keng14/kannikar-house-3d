@@ -6,6 +6,7 @@ import { CONCRETE, MODELS, NIGHT_LAMPS, PLANS, REBAR_FILE, SECTIONS, crosses } f
 import { ROOF_MATERIAL, roofUV } from '../src/roofTiles.js';
 import { cutPlane } from '../src/sectionCut.js';
 import { line, sum, toCsv } from '../src/boqMath.js';
+import { RIG_NAMES } from '../src/rigs.js';
 import { BUILD_STEPS, frameAt, stepAt, sweepOf } from '../src/construction.js';
 import { DAY, clock, sunAt } from '../src/lighting.js';
 
@@ -49,6 +50,10 @@ assert.deepEqual(['s_piles', 'r_slabs1', 's_columns1'].map(sweepOf), ['down', 'x
 assert.equal(stepAt(0), 0);
 assert.equal(stepAt(2), 1);
 assert.equal(stepAt(BUILD_STEPS.length), BUILD_STEPS.length - 1);
+
+// site machines: every node the animation moves must exist in rigs.glb
+const rigNodes = new Set(gltf('rigs.glb').nodes.map((n) => n.name));
+for (const name of RIG_NAMES) assert.ok(rigNodes.has(name), `rigs.glb: missing node ${name}`);
 
 // daylight: the sun stays above the horizon, moves left to right and is highest and brightest at noon
 for (let h = DAY.min; h <= DAY.max; h += 0.25) assert.ok(sunAt(h).dir[1] > 0 && sunAt(h).sun > 0, `sun at ${h}`);

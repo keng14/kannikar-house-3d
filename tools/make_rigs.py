@@ -4,7 +4,8 @@
     python tools/make_rigs.py
 
 Metres, Z up in Blender (exported Y up). Animated parts are empties placed on their pivots:
-piler > hammer; crane > slew > (cable, block). The web app moves those by name (src/rigs.js).
+piler > hammer; crane > slew > (cable, block); excavator > ex_upper > ex_boom > ex_arm > ex_bucket;
+loader > ld_arm > ld_bucket; dumper > dump_bed; mixer > mx_tilt > drum. The web app moves those by name (src/rigs.js).
 """
 import math
 import os
@@ -32,6 +33,8 @@ DARK = material("Dark", (0.10, 0.11, 0.12), 0.3, 0.8)
 GLASS = material("Glass", (0.45, 0.65, 0.8), 0.0, 0.1)
 CONC = material("Concrete", (0.55, 0.55, 0.53), 0.0, 0.9)
 RED = material("Red", (0.75, 0.12, 0.08), 0.2, 0.6)
+ORANGE = material("Orange", (0.93, 0.36, 0.05), 0.2, 0.5)
+WHITE = material("White", (0.86, 0.86, 0.84), 0.1, 0.5)
 
 
 def empty(name, parent=None, loc=(0, 0, 0)):
@@ -173,6 +176,108 @@ cyl("rope", 0.025, 1.0, DARK, cable, (0, 0, -0.5), verts=6)
 block = empty("block", slew, (9.0, 0, -3))
 box("hookblock", (0.5, 0.5, 0.5), RED, block, (0, 0, 0))
 box("hook", (0.12, 0.12, 0.5), STEEL, block, (0, 0, -0.45))
+
+
+def wheel(name, parent, x, y, z, r=0.6, w=0.45):
+    cyl(f"{name}tyre", r, w, DARK, parent, (x, y, z), (math.pi / 2, 0, 0))
+    cyl(f"{name}rim", r * 0.55, w + 0.04, STEEL, parent, (x, y, z), (math.pi / 2, 0, 0), 10)
+
+
+def cab(parent, x, y, z, w=1.6, d=1.9, h=1.5, mat=WHITE):
+    box("cab", (w, d, h), mat, parent, (x, y, z))
+    box("windshield", (0.05, d - 0.3, h * 0.45), GLASS, parent, (x + w / 2, y, z + h * 0.2))
+    box("sideglass", (w - 0.3, d + 0.04, h * 0.4), GLASS, parent, (x - 0.05, y, z + h * 0.2))
+    box("cabroof", (w + 0.1, d + 0.1, 0.08), DARK, parent, (x, y, z + h / 2 + 0.04))
+
+
+# ------------------------------------------------------------------ excavator (faces +X)
+ex = empty("excavator")
+for y in (-1.05, 1.05):
+    box(f"extrack{y}", (3.6, 0.8, 0.9), DARK, ex, (0, y, 0.45))
+    for x in (-1.5, 1.5):
+        cyl(f"exsprocket{y}{x}", 0.5, 0.85, STEEL, ex, (x, y, 0.5), (math.pi / 2, 0, 0), 10)
+box("exframe", (2.8, 1.8, 0.3), DARK, ex, (0, 0, 0.95))
+upper = empty("ex_upper", ex, (0, 0, 1.1))
+cyl("exturntable", 0.9, 0.2, STEEL, upper, (0, 0, 0.0))
+box("exbody", (2.6, 2.0, 0.7), ORANGE, upper, (-0.2, 0, 0.45))
+box("exweight", (0.9, 2.0, 0.9), DARK, upper, (-1.7, 0, 0.55))
+box("exhood", (1.3, 1.4, 0.5), ORANGE, upper, (-0.9, 0.2, 1.05))
+cab(upper, 0.5, -0.55, 1.25, 1.2, 1.0, 1.3, ORANGE)
+boom = empty("ex_boom", upper, (1.0, 0, 0.6))
+bar("boomarm", (0, 0, 0), (3.0, 0, 1.8), 0.4, ORANGE, boom)
+bar("boomcyl", (0.5, 0, -0.1), (1.8, 0, 1.3), 0.14, STEEL, boom)
+arm = empty("ex_arm", boom, (3.0, 0, 1.8))
+bar("armbar", (0, 0, 0), (2.4, 0, -1.4), 0.3, ORANGE, arm)
+bar("armcyl", (-0.3, 0, 0.5), (1.0, 0, -0.2), 0.12, STEEL, arm)
+bucket = empty("ex_bucket", arm, (2.4, 0, -1.4))
+box("bucketbody", (0.8, 1.0, 0.6), STEEL, bucket, (0.3, 0, -0.2), (0, 0.5, 0))
+for y in (-0.35, 0, 0.35):
+    box(f"tooth{y}", (0.25, 0.1, 0.1), DARK, bucket, (0.62, y, -0.5), (0, 0.5, 0))
+
+# ------------------------------------------------------------------ wheel loader (faces +X)
+ld = empty("loader")
+box("ldrear", (2.0, 1.9, 0.9), YEL, ld, (-1.1, 0, 1.1))
+box("ldhood", (1.4, 1.7, 0.6), YEL, ld, (-1.6, 0, 1.85))
+box("ldfront", (1.6, 1.5, 0.7), YEL, ld, (0.9, 0, 0.95))
+cab(ld, -0.4, 0, 2.15, 1.3, 1.4, 1.3, YEL)
+for x in (-1.3, 1.1):
+    for y in (-1.05, 1.05):
+        wheel(f"ld{x}{y}", ld, x, y, 0.7, 0.7, 0.6)
+larm = empty("ld_arm", ld, (0.9, 0, 1.5))
+for y in (-0.7, 0.7):
+    bar(f"ldarm{y}", (0, y, 0), (2.4, y, -0.5), 0.22, YEL, larm)
+lbucket = empty("ld_bucket", larm, (2.4, 0, -0.5))
+box("ldbucketbody", (0.9, 2.2, 0.7), STEEL, lbucket, (0.35, 0, -0.1))
+box("ldbucketlip", (0.2, 2.2, 0.1), DARK, lbucket, (0.85, 0, -0.45))
+
+# ------------------------------------------------------------------ dump truck (faces +X)
+dt = empty("dumper")
+box("dtchassis", (6.0, 1.6, 0.35), DARK, dt, (0, 0, 0.95))
+cab(dt, 2.3, 0, 1.95, 1.6, 1.9, 1.5, WHITE)
+for x in (2.2, -1.2, -2.4):
+    for y in (-1.0, 1.0):
+        wheel(f"dt{x}{y}", dt, x, y, 0.6)
+bed = empty("dump_bed", dt, (-2.9, 0, 1.2))
+box("bedfloor", (5.0, 2.2, 0.2), ORANGE, bed, (2.4, 0, 0.1))
+for y in (-1.05, 1.05):
+    box(f"bedside{y}", (5.0, 0.15, 0.9), ORANGE, bed, (2.4, y, 0.55))
+box("bedfront", (0.15, 2.2, 1.2), ORANGE, bed, (4.9, 0, 0.65))
+
+# ------------------------------------------------------------------ concrete mixer truck (faces +X, chute at the rear)
+mx = empty("mixer")
+box("mxchassis", (7.0, 1.6, 0.35), DARK, mx, (0, 0, 0.95))
+box("mxsubframe", (3.8, 1.2, 0.3), STEEL, mx, (-1.0, 0, 1.25))
+cab(mx, 3.0, 0, 1.95, 1.6, 2.0, 1.6, WHITE)
+for x in (3.0, -1.5, -2.7):
+    for y in (-1.0, 1.0):
+        wheel(f"mx{x}{y}", mx, x, y, 0.6)
+tilt = empty("mx_tilt", mx, (-0.9, 0, 2.9))
+tilt.rotation_euler = (0, -0.3, 0)
+drum = empty("drum", tilt)
+cyl("drumshell", 1.25, 3.4, ORANGE, drum, (0, 0, 0), verts=12)
+cyl("drumnose", 0.6, 0.5, ORANGE, drum, (0, 0, 1.9), verts=12)
+for k in range(3):  # blades, so the turning shows
+    a = k * 2 * math.pi / 3
+    box(f"blade{k}", (0.22, 0.22, 3.2), STEEL, drum, (1.27 * math.cos(a), 1.27 * math.sin(a), 0), (0, 0, a))
+bar("chute", (-1.9, 0, 2.3), (-4.3, 0, 1.3), 0.5, STEEL, mx)
+
+
+def join_static():
+    """One mesh per material under each parent: a few draw calls instead of hundreds. Animated parts are the empties, so they stay."""
+    groups = {}
+    for o in bpy.data.objects:
+        if o.type == "MESH" and o.parent is not None:
+            groups.setdefault((o.parent.name, o.data.materials[0].name), []).append(o)
+    for (parent, mat), objs in groups.items():
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in objs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.ops.object.join()
+        objs[0].name = f"{parent}_{mat}"
+
+
+join_static()
 
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_yup=True, use_selection=False,
                           export_apply=True)
