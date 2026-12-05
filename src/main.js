@@ -7,6 +7,7 @@ import { ROOF_MATERIAL, applyRoofTiles } from './roofTiles.js';
 import { CAR_ICON, buildBay, buildCar } from './car.js';
 import { createSectionCut } from './sectionCut.js';
 import { apply, getLang, setLang, tr } from './i18n.js';
+import { buildRigs } from './rigs.js';
 import { BUILD_STEPS, frameAt, stepAt, sweepOf } from './construction.js';
 import { DAY, clock, sunAt } from './lighting.js';
 import { buildApron } from './scenery.js';
@@ -52,6 +53,8 @@ scene.add(apron);
 const car = buildCar();
 const bay = buildBay();
 scene.add(car, bay);
+const rigs = buildRigs();
+scene.add(rigs);
 // night (dark theme): warm lamps in the rooms that are lit and glowing windows; off in day
 const lamps = MODELS.house.rooms.filter((r) => NIGHT_LAMPS.includes(r.name)).map((r) => {
   const lamp = new THREE.PointLight(0xffc98a, 0, 10, 1.5);
@@ -582,6 +585,8 @@ function drawBuild() {
     reveal(object, shown[id] ?? 1, sweepOf(id));
   }
   apron.visible = car.visible = bay.visible = shown.house_site === 1;
+  rigs.visible = true;
+  rigs.update(state.build.t);
   dims.visible = false;
   for (const { obj } of dimLabels) obj.visible = false;
   for (const { label } of rooms) label.visible = false;
@@ -641,6 +646,7 @@ async function startBuild() {
   }
   const box = new THREE.Box3(); // frame the whole house, down to the pile tips
   for (const id of ['house_roof', 'house_floor2', 'house_floor1', 's_piles']) box.expandByObject(meshes[id]);
+  box.expandByObject(rigs); // keep the machines in view too
   frame(box, MODELS.house.presets[0].view);
   build.ready = true;
   play(!reducedMotion.matches); // reduced motion: start paused, the viewer steps through with the slider
@@ -650,6 +656,7 @@ function stopBuild() {
   state.build = null;
   document.documentElement.classList.remove('building');
   $('player').hidden = true;
+  rigs.visible = false;
   for (const object of Object.values(meshes)) {
     object.visible = false;
     reveal(object, 1);
